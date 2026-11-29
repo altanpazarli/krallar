@@ -421,3 +421,48 @@ def test_failed_refetch_of_old_entry_keeps_its_points_and_retries_later():
     assert cache["1"]["1"] == {"totalPoints": 40, "chipCode": None}   # points not erased
     update_cache(client, cache, [1], 1, final={1})
     assert client.calls == [(1, 1), (1, 1)]               # still without squad, so retried next run
+
+
+def test_squad_signature_reads_captains_from_player_flags_when_ids_missing():
+    from krallar.__main__ import _squad_signature
+    score = {"teamBreakdown": {"players": [{"playerId": 7, "captain": True, "viceCaptain": False},
+                                           {"playerId": 3, "captain": False, "viceCaptain": True}]}}
+    assert _squad_signature(score) == {"players": [3, 7], "captain": 7, "vice": 3}
+
+
+def test_back_in_play_when_live_week_squad_changed_or_predictions_scored():
+    from krallar.compute import back_in_play
+    before = _entry()
+    assert back_in_play(before, {"squad": SQUAD, "nostradamusPoints": 0}) is False
+    assert back_in_play(before, {"squad": {**SQUAD, "captain": 3}, "nostradamusPoints": 0}) is True
+    assert back_in_play(before, {"squad": SQUAD, "nostradamusPoints": 4}) is True
+    assert back_in_play(before, None) is False
+    assert back_in_play(before, {"squad": None, "nostradamusPoints": 0}) is False
+
+
+def test_live_returns_checks_only_teams_idle_in_last_final_week():
+    from krallar.__main__ import live_returns
+
+    class ScoreClient:
+        def __init__(self):
+            self.calls = []
+
+        def get_gameweek_score(self, team_id, gw):
+            self.calls.append((team_id, gw))
+            players = [{"playerId": 1, "captain": True}, {"playerId": 2, "viceCaptain": True}, {"playerId": 9}]
+            return {"nostradamusPoints": 0, "teamBreakdown": {"players": players}}
+
+    weeks = {"1": {"12": _entry()}, "2": {"12": _entry()}, "3": {"12": _entry()}}
+    idle = {1: [12], 2: [12], 3: [5]}
+    client = ScoreClient()
+    assert live_returns(client, weeks, idle, last_final_gw=12, latest_gw=13) == {1, 2}   # player 9 is new
+    assert client.calls == [(1, 13), (2, 13)]                                           # team 3 not idle in MH12
+    client.calls.clear()
+    assert live_returns(client, weeks, idle, last_final_gw=13, latest_gw=13) == set()   # no week in progress
+    assert client.calls == []
+
+
+def test_idle_badge_turns_pale_when_team_is_back_in_live_week():
+    html = render(_rows("Takım A"), {}, 13, datetime(2026, 11, 29, 10, 0), in_progress=True,
+                  idle={1: [12]}, last_final_gw=12, returned={1})
+    assert 'class="b idle past" title="Boş geçen haftalar: MH12"' in html

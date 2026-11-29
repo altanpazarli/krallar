@@ -154,3 +154,13 @@ def idle_weeks(weeks: dict, final: set[int]) -> dict[int, list[int]]:
                     and entry.get("nostradamusPoints") == 0 and not entry.get("chipCode")):
                 idle.setdefault(int(team), []).append(gw)
     return idle
+
+
+def back_in_play(before: dict | None, live: dict | None) -> bool:
+    """Whether a team idle last week is active in the week in progress: its squad or
+    captains changed, or it already scored Nostradamus points."""
+    if not live:
+        return False
+    squad = live.get("squad")
+    changed = squad is not None and squad != (before or {}).get("squad")
+    return changed or (live.get("nostradamusPoints") or 0) > 0

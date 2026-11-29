@@ -74,6 +74,9 @@ burada tekrarlanmıyor.
   Başkalarının tahminleri API'de yok, 0 puan yaklaşık; ilk 11/yedek sırası karşılaştırılmaz çünkü
   `teamBreakdown` otomatik yedek sonrası hali gösteriyor (karşılaştırınca hiçbir takım boş çıkmıyordu).
   Cache girdisinde `nostradamusPoints` ve `squad`; `squad` anahtarı olmayan eski girdi bir kez yeniden çekilir.
+  Koyu/soluk son bitmiş haftaya göre; ama hafta sürerken o hafta boş olan takım kadrosunu değiştirdiyse ya da
+  tahmin puanı aldıysa rozet hemen soluklaşır (`live_returns`, `compute.back_in_play`; MH13'te Özgür Özel FC
+  oynadığı hâlde koyu görünüyordu).
 - **Bilinmeyen joker kodu** uyarısı log'da çıkarsa `CHIPS` tablosunu güncelle.
 - **Denendi ve kaldırıldı:** "Haftanın hareketleri" bölümü (her hafta için en çok yükselen/düşen
   listesi). Yerine sadece güncel hafta için "En çok yükselen / düşen" kutuları kaldı.

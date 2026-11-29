@@ -185,7 +185,8 @@ ZZ_ICON = (
 IDLE_RULE = (
     "Kadro önceki haftayla aynı (aynı 15 oyuncu, aynı kaptan ve yardımcı kaptan), Nostradamus puanı 0 ve "
     "joker açılmamışsa hafta boş geçmiş sayılır. Başka takımların tahminleri görünmediği için tahmin "
-    "yapılmadığı 0 puandan anlaşılır. MH3'ten itibaren, yalnız bitmiş haftalar sayılır."
+    "yapılmadığı 0 puandan anlaşılır. MH3'ten itibaren, yalnız bitmiş haftalar sayılır. Hafta sürerken "
+    "kadrosunu değiştiren ya da tahmin puanı alan takımın rozeti hemen soluklaşır."
 )
 
 
@@ -193,11 +194,12 @@ def _idle_weeks_text(weeks: list[int]) -> str:
     return ", ".join(f"MH{gw}" for gw in weeks)
 
 
-def _idle_badge(weeks: list[int] | None, last_final_gw: int | None) -> str:
-    """Count of weeks the team sat out; dark while the last finished week is one of them."""
+def _idle_badge(weeks: list[int] | None, last_final_gw: int | None, returned: bool = False) -> str:
+    """Count of weeks the team sat out; dark while the last finished week is one of them,
+    unless the team is already back in the week in progress."""
     if not weeks:
         return ""
-    cls = "b idle" if last_final_gw in weeks else "b idle past"
+    cls = "b idle" if last_final_gw in weeks and not returned else "b idle past"
     return f'<span class="{cls}" title="Boş geçen haftalar: {_idle_weeks_text(weeks)}">{ZZ_ICON}{len(weeks)}</span>'
 
 
@@ -277,6 +279,7 @@ def render(
     purchased: dict | None = None,
     idle: dict[int, list[int]] | None = None,
     last_final_gw: int | None = None,
+    returned: set[int] | None = None,
 ) -> str:
     columns = _columns(chips)
     first_gw = EXCLUDED_UNTIL_GW + 1
@@ -290,7 +293,7 @@ def render(
         rank_cls = "r cond top" if row["rank"] <= 3 else "r cond"
         name = escape(row["teamName"])
         team_idle = (idle or {}).get(row["teamId"])
-        idle_badge = _idle_badge(team_idle, last_final_gw)
+        idle_badge = _idle_badge(team_idle, last_final_gw, row["teamId"] in (returned or set()))
         idle_line = f'<div class="muted idlew">Boş geçen: {_idle_weeks_text(team_idle)}</div>' if team_idle else ""
         cards.append(
             f'<li class="card"><div class="rk"><div class="{rank_cls}">{row["rank"]}</div>{_move_badge(row)}</div>'

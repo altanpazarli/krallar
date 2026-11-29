@@ -49,4 +49,6 @@ ve joker açılmamış. Rozet sayıyı gösterir; son bitmiş hafta da boşsa ko
 soluktur. Başka takımların tahminleri API'de görünmediği için "tahmin yapmadı" bilgisi 0 puandan
 çıkarılır. İlk 11 ve yedek sırası karşılaştırılmaz: `teamBreakdown` otomatik yedek değişikliklerinden
 sonraki hali gösteriyor. Bunun için cache girdileri `nostradamusPoints` ve `squad` alanlarını tutar;
-bu alanları olmayan eski bitmiş girdiler bir kez yeniden çekilir.
+bu alanları olmayan eski bitmiş girdiler bir kez yeniden çekilir. Hafta sürerken, son bitmiş haftası
+boş olan takımların devam eden haftası `gameweeks/{hafta}/score`'dan okunur (yalnız o takımlar için
+ek istek); kadro/kaptan değişmişse ya da Nostradamus puanı varsa rozet hafta bitmeden soluklaşır.

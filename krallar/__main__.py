@@ -10,7 +10,7 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 from .client import ApiError, Client
-from .compute import EXCLUDED_UNTIL_GW, add_rank_changes, adjusted_standings, collect_chips, idle_weeks, purchased_chips
+from .compute import EXCLUDED_UNTIL_GW, add_rank_changes, adjusted_standings, back_in_play, collect_chips, idle_weeks, purchased_chips
 from .render import render
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -76,10 +76,13 @@ def _squad_signature(data: dict) -> dict | None:
     breakdown = data.get("teamBreakdown")
     if not breakdown:
         return None
+    players = breakdown.get("players") or []
+    # the score endpoint has no captainPlayerId/viceCaptainPlayerId, only the per-player flags
+    flagged = lambda flag: next((p["playerId"] for p in players if p.get(flag)), None)
     return {
-        "players": sorted(p["playerId"] for p in breakdown.get("players") or []),
-        "captain": data.get("captainPlayerId"),
-        "vice": data.get("viceCaptainPlayerId"),
+        "players": sorted(p["playerId"] for p in players),
+        "captain": data.get("captainPlayerId", flagged("captain")),
+        "vice": data.get("viceCaptainPlayerId", flagged("viceCaptain")),
     }
 
 
@@ -119,6 +122,25 @@ def update_cache(client: Client, cache: dict, team_ids: list[int], latest_gw: in
             else:
                 pending.setdefault(str(team_id), {})[key] = entry
     return pending
+
+
+def live_returns(client: Client, weeks: dict, idle: dict, last_final_gw: int | None, latest_gw: int) -> set[int]:
+    """Teams idle in the last finished week that are already active in the week in progress.
+
+    Only those few teams are fetched (history has no squad while a week is on).
+    """
+    if last_final_gw is None or latest_gw == last_final_gw:
+        return set()
+    back = set()
+    for team_id, gws in idle.items():
+        if last_final_gw not in gws:
+            continue
+        score = client.get_gameweek_score(team_id, latest_gw)
+        live = None if score is None else {
+            "squad": _squad_signature(score), "nostradamusPoints": score.get("nostradamusPoints")}
+        if back_in_play(weeks.get(str(team_id), {}).get(str(last_final_gw)), live):
+            back.add(team_id)
+    return back
 
 
 def merge_weeks(cache: dict, pending: dict) -> dict:
@@ -177,7 +199,10 @@ def main() -> int:
 
     idle = idle_weeks(weeks, final)
     last_final_gw = max((g for g in final if g <= latest_gw), default=None)
+    returned = live_returns(client, weeks, idle, last_final_gw, latest_gw)
     names = {row["teamId"]: row["teamName"] for row in current}
+    for team_id in sorted(returned, key=lambda t: names.get(t, "")):
+        print(f"MH{latest_gw}'te geri döndü (rozet soluk): {names.get(team_id, team_id)}")
     for team_id, gws in sorted(idle.items(), key=lambda kv: names.get(kv[0], "")):
         print(f"Boş geçen haftalar: {names.get(team_id, team_id)}: {', '.join(f'MH{g}' for g in gws)}")
 
@@ -185,7 +210,7 @@ def main() -> int:
     SITE_PATH.parent.mkdir(parents=True, exist_ok=True)
     html = render(
         rows, chips, latest_gw, now, in_progress=in_progress, previous_gw=previous_gw, purchased=purchased,
-        idle=idle, last_final_gw=last_final_gw,
+        idle=idle, last_final_gw=last_final_gw, returned=returned,
     )
     SITE_PATH.write_text(html, encoding="utf-8")
     print(f"{SITE_PATH.relative_to(ROOT)} yazıldı. Toplam istek: {client.requests_made}")
