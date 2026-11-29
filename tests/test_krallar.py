@@ -484,3 +484,24 @@ def test_static_images_have_expected_sizes():
     assert _png_size(STATIC / "apple-touch-icon.png") == (180, 180)
     assert _png_size(STATIC / "favicon-32.png") == (32, 32)
     assert (STATIC / "favicon.svg").read_text(encoding="utf-8").startswith("<svg")
+
+
+def test_head_has_open_graph_and_icons():
+    html = render([], {}, 13, datetime(2026, 11, 29, 10, 0))
+    assert '<meta property="og:image" content="https://altanpazarli.github.io/krallar/og.png">' in html
+    assert '<meta property="og:title" content="Krallar Ligi">' in html
+    assert '<meta property="og:description" content="TFF Fantezi Lig">' in html
+    assert '<meta property="og:image:width" content="1200">' in html
+    assert '<meta name="twitter:card" content="summary_large_image">' in html
+    assert '<link rel="icon" href="favicon.svg" type="image/svg+xml">' in html
+    assert '<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">' in html
+    assert '<link rel="apple-touch-icon" href="apple-touch-icon.png">' in html
+
+
+def test_copy_static_creates_site_dir_and_copies_images(tmp_path):
+    from krallar.__main__ import copy_static
+    from krallar.render import STATIC_FILES
+    site = tmp_path / "site"
+    copy_static(site)
+    for name in STATIC_FILES:
+        assert (site / name).read_bytes() == (STATIC / name).read_bytes()

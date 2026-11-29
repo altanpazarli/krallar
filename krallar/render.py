@@ -14,6 +14,23 @@ from html import escape
 from .compute import CHIPS, EXCLUDED_UNTIL_GW
 
 ACCENT = "#0B6E4F"
+SITE_URL = "https://altanpazarli.github.io/krallar/"
+# krallar/static/ -> site/ on every run (__main__.copy_static); sources and build script in krallar/static/src/
+STATIC_FILES = ("og.png", "apple-touch-icon.png", "favicon-32.png", "favicon.svg")
+SHARE_HEAD = (
+    '<meta name="description" content="TFF Fantezi Lig">\n'
+    '<meta property="og:type" content="website">\n'
+    '<meta property="og:title" content="Krallar Ligi">\n'
+    '<meta property="og:description" content="TFF Fantezi Lig">\n'
+    f'<meta property="og:url" content="{SITE_URL}">\n'
+    f'<meta property="og:image" content="{SITE_URL}og.png">\n'
+    '<meta property="og:image:width" content="1200">\n'
+    '<meta property="og:image:height" content="630">\n'
+    '<meta name="twitter:card" content="summary_large_image">\n'
+    '<link rel="icon" href="favicon.svg" type="image/svg+xml">\n'
+    '<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">\n'
+    '<link rel="apple-touch-icon" href="apple-touch-icon.png">'
+)
 
 CSS = """
 *{box-sizing:border-box}
@@ -331,6 +348,7 @@ def render(
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Krallar Ligi Sıralaması</title>
+{SHARE_HEAD}
 {FONTS}
 <style>{CSS}</style>
 </head>

@@ -52,3 +52,11 @@ sonraki hali gösteriyor. Bunun için cache girdileri `nostradamusPoints` ve `sq
 bu alanları olmayan eski bitmiş girdiler bir kez yeniden çekilir. Hafta sürerken, son bitmiş haftası
 boş olan takımların devam eden haftası `gameweeks/{hafta}/score`'dan okunur (yalnız o takımlar için
 ek istek); kadro/kaptan değişmişse ya da Nostradamus puanı varsa rozet hafta bitmeden soluklaşır.
+
+## Paylaşım önizlemesi ve ikon
+
+Sayfa `og:*` etiketleriyle WhatsApp'ta görselli önizleme verir (`og.png`, 1200×630) ve sekme/ana ekran
+ikonu taşır. Görseller `krallar/static/` içinde commit edilidir ve her çalıştırmada `site/`'a kopyalanır.
+Kaynaklar `krallar/static/src/` (HTML); değiştirince yerelde `sh krallar/static/src/build.sh` ile
+Chrome'da yeniden üretin. WhatsApp önizlemeleri önbelleğe alır: daha önce paylaşılmış link bir süre
+eski (görselsiz) görünebilir.

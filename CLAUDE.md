@@ -77,6 +77,11 @@ burada tekrarlanmıyor.
   Koyu/soluk son bitmiş haftaya göre; ama hafta sürerken o hafta boş olan takım kadrosunu değiştirdiyse ya da
   tahmin puanı aldıysa rozet hemen soluklaşır (`live_returns`, `compute.back_in_play`; MH13'te Özgür Özel FC
   oynadığı hâlde koyu görünüyordu).
+- **Paylaşım önizlemesi ve ikon:** sabit kart (kullanıcı kararı; minimal: yalnız "TFF Fantezi Lig" ve
+  "Krallar Ligi" + yeşil kutuda taç, takım adı yok çünkü herkese açık). PNG'ler `krallar/static/`'te commit
+  edili, `copy_static` her çalıştırmada `site/`'a kopyalar; kaynak HTML ve `build.sh` `krallar/static/src/`'te.
+  `og:image` mutlak adres olmalı (WhatsApp göreli adresi çözmez); WhatsApp SVG göstermez.
+  Tasarım tuvali: [Paylaşım Görseli](https://claude.ai/artifact/Rx5zk8ncY6DcjNkfnHrjHT) (özel).
 - **Bilinmeyen joker kodu** uyarısı log'da çıkarsa `CHIPS` tablosunu güncelle.
 - **Denendi ve kaldırıldı:** "Haftanın hareketleri" bölümü (her hafta için en çok yükselen/düşen
   listesi). Yerine sadece güncel hafta için "En çok yükselen / düşen" kutuları kaldı.

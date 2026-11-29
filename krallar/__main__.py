@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import os
+import shutil
 import sys
 from datetime import datetime
 from pathlib import Path
@@ -11,11 +12,12 @@ from zoneinfo import ZoneInfo
 
 from .client import ApiError, Client
 from .compute import EXCLUDED_UNTIL_GW, add_rank_changes, adjusted_standings, back_in_play, collect_chips, idle_weeks, purchased_chips
-from .render import render
+from .render import STATIC_FILES, render
 
 ROOT = Path(__file__).resolve().parent.parent
 CACHE_PATH = ROOT / "data" / "history-cache.json"
 SITE_PATH = ROOT / "site" / "index.html"
+STATIC_DIR = Path(__file__).resolve().parent / "static"
 MAX_GW = 34
 
 
@@ -48,6 +50,13 @@ def load_env() -> None:
         if "=" in line and not line.strip().startswith("#"):
             key, value = line.split("=", 1)
             os.environ.setdefault(key.strip(), value.strip().strip('"').strip("'"))
+
+
+def copy_static(site_dir: Path) -> None:
+    """Share image and icons (krallar/static/) next to the page."""
+    site_dir.mkdir(parents=True, exist_ok=True)
+    for name in STATIC_FILES:
+        shutil.copyfile(STATIC_DIR / name, site_dir / name)
 
 
 def load_cache() -> dict:
@@ -212,6 +221,7 @@ def main() -> int:
         rows, chips, latest_gw, now, in_progress=in_progress, previous_gw=previous_gw, purchased=purchased,
         idle=idle, last_final_gw=last_final_gw, returned=returned,
     )
+    copy_static(SITE_PATH.parent)
     SITE_PATH.write_text(html, encoding="utf-8")
     print(f"{SITE_PATH.relative_to(ROOT)} yazıldı. Toplam istek: {client.requests_made}")
     return 0
