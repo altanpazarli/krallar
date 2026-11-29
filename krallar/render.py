@@ -36,6 +36,9 @@ h2{margin:0;font-size:22px;font-weight:700;text-transform:uppercase;letter-spaci
 .b.free{border:1px solid #D5D8DD;color:#5A6270;font-weight:500;padding:4px 6px}
 .b.repeat{background:#FCE9DB;color:#9A3B06;border:1px dashed #9A3B06;padding:4px 6px}
 .b.buy{background:#FBE3E3;color:#9B1C1C;border:1px solid #9B1C1C;padding:4px 6px}
+.b.idle{display:inline-flex;align-items:center;gap:4px;background:#12161C;color:#fff}
+.b.idle.past{background:#E4E6EA;color:#4A515C;font-weight:500}
+.b.idle svg{width:12px;height:12px;flex:none}
 .r{font-weight:700}
 .r.top{color:ACCENT}
 .mv{display:inline-flex;align-items:center;gap:2px;font-size:11px;font-weight:700;line-height:1;padding:3px 5px;border-radius:5px;white-space:nowrap}
@@ -58,7 +61,10 @@ h2{margin:0;font-size:22px;font-weight:700;text-transform:uppercase;letter-spaci
 .card .rk{width:36px;flex:none;display:flex;flex-direction:column;align-items:center;gap:4px}
 .card .r{font-size:26px;line-height:1}
 .card .mid{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:8px}
+.card .nm{display:flex;align-items:center;gap:8px;min-width:0}
 .card .name{font-weight:600;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card .nm .b{flex:none}
+.idlew{font-size:12px;margin-top:-4px}
 .card .chips{display:flex;flex-wrap:wrap;gap:4px}
 .card .score{flex:none;text-align:right}
 .card .pts{font-weight:700;font-size:28px;line-height:1}
@@ -69,6 +75,7 @@ th{padding:14px 8px;font-size:14px;text-transform:uppercase;letter-spacing:.06em
 td{padding:10px 8px;text-align:center;border-top:1px solid #ECEEF1}
 th.team,td.team{text-align:left}
 td.team{font-weight:600}
+td.team .b{margin-left:8px;vertical-align:middle}
 th.num,td.num{text-align:right}
 td .r{font-size:22px}
 td.pts{font-weight:700;font-size:24px}
@@ -171,6 +178,29 @@ def _table_cell(weeks: list[int] | None, name: str, bought: set[int] | frozenset
     return f"<td>{badges}</td>"
 
 
+ZZ_ICON = (
+    '<svg aria-hidden="true" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" '
+    'stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 4.5h4l-4 5h4"/><path d="M7 1.5h3.5L7 5.5h3.5"/></svg>'
+)
+IDLE_RULE = (
+    "Kadro önceki haftayla aynı (aynı 15 oyuncu, aynı kaptan ve yardımcı kaptan), Nostradamus puanı 0 ve "
+    "joker açılmamışsa hafta boş geçmiş sayılır. Başka takımların tahminleri görünmediği için tahmin "
+    "yapılmadığı 0 puandan anlaşılır. MH3'ten itibaren, yalnız bitmiş haftalar sayılır."
+)
+
+
+def _idle_weeks_text(weeks: list[int]) -> str:
+    return ", ".join(f"MH{gw}" for gw in weeks)
+
+
+def _idle_badge(weeks: list[int] | None, last_final_gw: int | None) -> str:
+    """Count of weeks the team sat out; dark while the last finished week is one of them."""
+    if not weeks:
+        return ""
+    cls = "b idle" if last_final_gw in weeks else "b idle past"
+    return f'<span class="{cls}" title="Boş geçen haftalar: {_idle_weeks_text(weeks)}">{ZZ_ICON}{len(weeks)}</span>'
+
+
 UP_ICON = '<svg aria-hidden="true" viewBox="0 0 9 8"><path d="M4.5 0 9 8H0z"/></svg>'
 DOWN_ICON = '<svg aria-hidden="true" viewBox="0 0 9 8"><path d="M0 0h9L4.5 8z"/></svg>'
 
@@ -245,6 +275,8 @@ def render(
     in_progress: bool = False,
     previous_gw: int | None = None,
     purchased: dict | None = None,
+    idle: dict[int, list[int]] | None = None,
+    last_final_gw: int | None = None,
 ) -> str:
     columns = _columns(chips)
     first_gw = EXCLUDED_UNTIL_GW + 1
@@ -257,10 +289,13 @@ def render(
         team_bought = (purchased or {}).get(row["teamId"], {})
         rank_cls = "r cond top" if row["rank"] <= 3 else "r cond"
         name = escape(row["teamName"])
+        team_idle = (idle or {}).get(row["teamId"])
+        idle_badge = _idle_badge(team_idle, last_final_gw)
+        idle_line = f'<div class="muted idlew">Boş geçen: {_idle_weeks_text(team_idle)}</div>' if team_idle else ""
         cards.append(
             f'<li class="card"><div class="rk"><div class="{rank_cls}">{row["rank"]}</div>{_move_badge(row)}</div>'
-            f'<div class="mid"><div class="name">{name}</div>'
-            f'<div class="chips">{_card_chips(team_chips, columns, team_bought)}</div></div>'
+            f'<div class="mid"><div class="nm"><div class="name">{name}</div>{idle_badge}</div>'
+            f'<div class="chips">{_card_chips(team_chips, columns, team_bought)}</div>{idle_line}</div>'
             f'<div class="score"><div class="pts cond">{row["points"]}</div>'
             f'<div class="muted">MH{gameweek}: {row["gameweekPoints"]}</div></div></li>'
         )
@@ -268,7 +303,7 @@ def render(
         cells = "".join(_table_cell(team_chips.get(k), n, team_bought.get(k, frozenset())) for k, n in columns)
         trs.append(
             f'<tr><td><span class="{rank_cls}">{row["rank"]}</span></td>{move_cell}'
-            f'<td class="team">{name}</td><td class="num pts cond">{row["points"]}</td>'
+            f'<td class="team">{name}{idle_badge}</td><td class="num pts cond">{row["points"]}</td>'
             f'<td class="num gw">{row["gameweekPoints"]}</td>{cells}</tr>'
         )
 
@@ -324,6 +359,14 @@ def render(
 <div><span class="b buy">3K · 9 ₺</span>Satın alındı (ligde yasak)</div>
 </div>
 <p class="muted">Puan, MH{first_gw}'ten itibaren toplamdır. Eşit puanda son maç haftası puanı yüksek olan önde yer alır. Gri haftalar (MH1-{EXCLUDED_UNTIL_GW}) puana sayılmaz; bu haftalarda kullanılan joker de harcanmış sayılmaz. Her joker sezonda bir kez kullanılabilir (lig kuralı); oyun devre arasından sonra jokerleri yenilese de ikinci kullanım kural dışı olarak işaretlenir. Her gün 21:20'de, Salı günleri ayrıca 09:20'de (Türkiye saati) güncellenir, bazen biraz gecikebilir; güncelleme saati tarayıcınızın saatine göre gösterilir; maç haftası sürerken son haftanın puanı geçicidir.</p>
+</section>
+<section class="legend">
+<h2 class="cond">Boş geçen hafta</h2>
+<div class="keys">
+<div>{_idle_badge([10, 11, 12], 12)}3 hafta boş geçti, son biten hafta da boş</div>
+<div>{_idle_badge([7], 12)}1 hafta boş geçti, sonra geri döndü</div>
+</div>
+<p class="muted">{IDLE_RULE}</p>
 </section>
 {move_legend}
 </main>

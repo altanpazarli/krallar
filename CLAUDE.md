@@ -69,6 +69,11 @@ burada tekrarlanmıyor.
 - **Action sürümleri:** checkout v7, setup-uv `v10.4.0` (v8'den beri major etiket yok, tam sürüm
   yaz), configure-pages v6, upload-pages-artifact v5 (dotfile'ları almaz; `site/`'ta dotfile yok),
   deploy-pages v5. Yükseltmeden önce release notlarındaki breaking change'lere bak.
+- **Boş geçen hafta rozeti** (kullanıcı kararı: gruba görünür kılmak, yaptırım yok): MH3+ bitmiş haftada
+  aynı 15 oyuncu + aynı kaptan/yardımcı kaptan + Nostradamus puanı 0 + joker yok → boş (`compute.idle_weeks`).
+  Başkalarının tahminleri API'de yok, 0 puan yaklaşık; ilk 11/yedek sırası karşılaştırılmaz çünkü
+  `teamBreakdown` otomatik yedek sonrası hali gösteriyor (karşılaştırınca hiçbir takım boş çıkmıyordu).
+  Cache girdisinde `nostradamusPoints` ve `squad`; `squad` anahtarı olmayan eski girdi bir kez yeniden çekilir.
 - **Bilinmeyen joker kodu** uyarısı log'da çıkarsa `CHIPS` tablosunu güncelle.
 - **Denendi ve kaldırıldı:** "Haftanın hareketleri" bölümü (her hafta için en çok yükselen/düşen
   listesi). Yerine sadece güncel hafta için "En çok yükselen / düşen" kutuları kaldı.

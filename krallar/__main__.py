@@ -10,7 +10,7 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 from .client import ApiError, Client
-from .compute import EXCLUDED_UNTIL_GW, add_rank_changes, adjusted_standings, collect_chips, purchased_chips
+from .compute import EXCLUDED_UNTIL_GW, add_rank_changes, adjusted_standings, collect_chips, idle_weeks, purchased_chips
 from .render import render
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -172,9 +172,18 @@ def main() -> int:
     for team_id, keys in purchased.items():
         print(f"Satın alınmış joker: takım {team_id}: {', '.join(f'{k} MH{sorted(v)}' for k, v in keys.items())}")
 
+    idle = idle_weeks(weeks, final)
+    last_final_gw = max((g for g in final if g <= latest_gw), default=None)
+    names = {row["teamId"]: row["teamName"] for row in current}
+    for team_id, gws in sorted(idle.items(), key=lambda kv: names.get(kv[0], "")):
+        print(f"Boş geçen haftalar: {names.get(team_id, team_id)}: {', '.join(f'MH{g}' for g in gws)}")
+
     now = datetime.now(ZoneInfo("Europe/Istanbul"))
     SITE_PATH.parent.mkdir(parents=True, exist_ok=True)
-    html = render(rows, chips, latest_gw, now, in_progress=in_progress, previous_gw=previous_gw, purchased=purchased)
+    html = render(
+        rows, chips, latest_gw, now, in_progress=in_progress, previous_gw=previous_gw, purchased=purchased,
+        idle=idle, last_final_gw=last_final_gw,
+    )
     SITE_PATH.write_text(html, encoding="utf-8")
     print(f"{SITE_PATH.relative_to(ROOT)} yazıldı. Toplam istek: {client.requests_made}")
     return 0

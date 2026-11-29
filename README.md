@@ -39,3 +39,14 @@ devam eden haftanın puanları her çalıştırmada yeniden çekilir (hafta sür
 ile yarım puan döndürüyor, bu yüzden `live` alanına güvenilmez).
 Her çalıştırma takım başına sitedeki lig puanını, bizim puanı ve aradaki farkı log'a yazar.
 Yerelde giriş bilgileri proje kökündeki `.env` dosyasından okunur (commit edilmez).
+
+## Boş geçen hafta
+
+Sayfa, oyuna katılmayan takımları gruba görünür kılmak için "boş geçen hafta" rozeti gösterir
+(yaptırım yok, puan değişmez). MH3+ bitmiş bir hafta şu üçü birlikte tutuyorsa boş geçmiştir:
+kadro önceki haftayla aynı (aynı 15 oyuncu, aynı kaptan ve yardımcı kaptan), Nostradamus puanı 0
+ve joker açılmamış. Rozet sayıyı gösterir; son bitmiş hafta da boşsa koyu, takım geri döndüyse
+soluktur. Başka takımların tahminleri API'de görünmediği için "tahmin yapmadı" bilgisi 0 puandan
+çıkarılır. İlk 11 ve yedek sırası karşılaştırılmaz: `teamBreakdown` otomatik yedek değişikliklerinden
+sonraki hali gösteriyor. Bunun için cache girdileri `nostradamusPoints` ve `squad` alanlarını tutar;
+bu alanları olmayan eski bitmiş girdiler bir kez yeniden çekilir.

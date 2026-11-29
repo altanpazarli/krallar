@@ -385,3 +385,29 @@ def test_late_joiner_and_old_entries_are_not_idle():
     old = {"totalPoints": 50, "chipCode": None}
     assert idle_weeks({"1": {"2": old, "3": old}}, {2, 3}) == {}
     assert idle_weeks({"1": {"2": _entry(squad=None), "3": _entry(squad=None)}}, {2, 3}) == {}
+
+
+def _rows(*names):
+    return [{"teamId": i, "teamName": n, "rank": i, "points": 700 - i, "gameweekPoints": 40, "rankChange": None}
+            for i, n in enumerate(names, start=1)]
+
+
+def test_idle_badge_dark_when_last_final_week_is_idle_and_pale_otherwise():
+    html = render(_rows("Takım A", "Takım B"), {}, 12, datetime(2026, 11, 29, 10, 0),
+                  idle={1: [9, 11, 12], 2: [5]}, last_final_gw=12)
+    assert 'class="b idle" title="Boş geçen haftalar: MH9, MH11, MH12"' in html
+    assert 'class="b idle past" title="Boş geçen haftalar: MH5"' in html
+    assert "Boş geçen: MH9, MH11, MH12" in html
+
+
+def test_no_idle_badge_without_idle_weeks():
+    html = render(_rows("Takım A"), {}, 12, datetime(2026, 11, 29, 10, 0), idle={}, last_final_gw=12)
+    assert html.count('class="b idle') == 2               # only the two legend examples, no team badge
+    assert "Boş geçen:" not in html
+    assert "Başka takımların tahminleri görünmediği" in html
+
+
+def test_idle_dark_state_uses_last_final_week_while_week_in_progress():
+    html = render(_rows("Takım A"), {}, 13, datetime(2026, 11, 29, 10, 0), in_progress=True,
+                  idle={1: [12]}, last_final_gw=12)
+    assert 'class="b idle" title="Boş geçen haftalar: MH12"' in html
