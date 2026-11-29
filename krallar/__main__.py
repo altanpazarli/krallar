@@ -97,8 +97,11 @@ def update_cache(client: Client, cache: dict, team_ids: list[int], latest_gw: in
             key = str(gw)
             if gw in final and key in weeks and (weeks[key] is None or "squad" in weeks[key]):
                 continue  # entries without "squad" were written by an older version: refetch once
-            weeks.pop(key, None)
+            old = weeks.pop(key, None)
             data = client.get_history(team_id, gw)
+            if data is None and gw in final and old is not None:
+                weeks[key] = old  # refetch of an older entry failed: keep its points, retry next run
+                continue
             if data is not None and "teamBreakdown" not in data and data.get("chipUsedAt"):
                 # while a week is on, history omits teamBreakdown (and so the chip code)
                 data = client.get_gameweek_score(team_id, gw) or data

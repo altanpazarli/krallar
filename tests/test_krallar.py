@@ -411,3 +411,13 @@ def test_idle_dark_state_uses_last_final_week_while_week_in_progress():
     html = render(_rows("Takım A"), {}, 13, datetime(2026, 11, 29, 10, 0), in_progress=True,
                   idle={1: [12]}, last_final_gw=12)
     assert 'class="b idle" title="Boş geçen haftalar: MH12"' in html
+
+
+def test_failed_refetch_of_old_entry_keeps_its_points_and_retries_later():
+    from krallar.__main__ import update_cache
+    client = HistoryClient({})                            # API answers None (404 / status false) this run
+    cache = {"1": {"1": {"totalPoints": 40, "chipCode": None}}}
+    update_cache(client, cache, [1], 1, final={1})
+    assert cache["1"]["1"] == {"totalPoints": 40, "chipCode": None}   # points not erased
+    update_cache(client, cache, [1], 1, final={1})
+    assert client.calls == [(1, 1), (1, 1)]               # still without squad, so retried next run
