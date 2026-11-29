@@ -137,3 +137,20 @@ def purchased_chips(histories: dict) -> dict[int, dict[str, set[int]]]:
             key = CODE_TO_KEY.get(code, code)
             out.setdefault(int(team_id), {}).setdefault(key, set()).add(int(item["gameweekId"]))
     return out
+
+
+def idle_weeks(weeks: dict, final: set[int]) -> dict[int, list[int]]:
+    """Finished weeks (MH3+) a team sat out: same 15 players and captains as the week
+    before, 0 Nostradamus points and no chip. Other teams' predictions are not in the
+    API, so 0 points stands in for "made no predictions"."""
+    idle: dict[int, list[int]] = {}
+    for team, team_weeks in weeks.items():
+        for gw in sorted(g for g in final if g > EXCLUDED_UNTIL_GW):
+            entry, before = team_weeks.get(str(gw)), team_weeks.get(str(gw - 1))
+            if not entry or not before:
+                continue
+            squad = entry.get("squad")
+            if (squad is not None and squad == before.get("squad")
+                    and entry.get("nostradamusPoints") == 0 and not entry.get("chipCode")):
+                idle.setdefault(int(team), []).append(gw)
+    return idle

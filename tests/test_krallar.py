@@ -336,3 +336,52 @@ def test_final_entry_without_breakdown_keeps_null_squad_and_is_not_refetched():
     assert cache["1"]["1"]["squad"] is None
     update_cache(client, cache, [1], 1, final={1})
     assert client.calls == [(1, 1)]
+
+
+SQUAD = {"players": [1, 2, 3], "captain": 1, "vice": 2}
+
+
+def _entry(squad=SQUAD, nostra=0, chip=None):
+    return {"totalPoints": 50, "chipCode": chip, "nostradamusPoints": nostra, "squad": squad}
+
+
+def test_idle_week_needs_same_squad_zero_nostradamus_and_no_chip():
+    from krallar.compute import idle_weeks
+    weeks = {"1": {"2": _entry(), "3": _entry(), "4": _entry(nostra=2), "5": _entry(chip="chip.triplecaptain")}}
+    assert idle_weeks(weeks, {2, 3, 4, 5}) == {1: [3]}
+
+
+def test_idle_counting_starts_at_gw3_and_skips_unfinished_weeks():
+    from krallar.compute import idle_weeks
+    weeks = {"1": {"1": _entry(), "2": _entry(), "3": _entry()}}
+    assert idle_weeks(weeks, {1, 2}) == {}
+    assert idle_weeks(weeks, {1, 2, 3}) == {1: [3]}
+
+
+def test_changed_captain_or_vice_is_not_idle():
+    from krallar.compute import idle_weeks
+    for change in ({"captain": 3}, {"vice": 3}):
+        weeks = {"1": {"2": _entry(), "3": _entry(squad={**SQUAD, **change})}}
+        assert idle_weeks(weeks, {2, 3}) == {}
+
+
+def test_autosub_only_difference_is_still_idle():
+    from krallar.__main__ import update_cache
+    from krallar.compute import idle_weeks
+
+    def history(starting):
+        players = [{"playerId": 1, "isStarting": True}, {"playerId": 2, "isStarting": starting}]
+        return {"totalPoints": 50, "nostradamusPoints": 0, "captainPlayerId": 1, "viceCaptainPlayerId": 2,
+                "teamBreakdown": {"chipCode": None, "players": players}}
+
+    cache = {}
+    update_cache(HistoryClient({(1, 2): history(False), (1, 3): history(True)}), cache, [1], 3, final={2, 3})
+    assert idle_weeks(cache, {2, 3}) == {1: [3]}
+
+
+def test_late_joiner_and_old_entries_are_not_idle():
+    from krallar.compute import idle_weeks
+    assert idle_weeks({"1": {"2": None, "3": _entry()}}, {2, 3}) == {}
+    old = {"totalPoints": 50, "chipCode": None}
+    assert idle_weeks({"1": {"2": old, "3": old}}, {2, 3}) == {}
+    assert idle_weeks({"1": {"2": _entry(squad=None), "3": _entry(squad=None)}}, {2, 3}) == {}
