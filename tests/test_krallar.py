@@ -91,7 +91,10 @@ class FakeClient:
     def get_history(self, team_id, gw):
         self.calls.append((team_id, gw))
         p = self.points.get((team_id, gw))
-        return None if p is None else {"totalPoints": p, "live": False, "teamBreakdown": {"chipCode": None}}
+        if p is None:
+            return None
+        return {"totalPoints": p, "live": False, "nostradamusPoints": 0,
+                "teamBreakdown": {"chipCode": None, "players": []}}
 
 
 def test_final_gameweeks_needs_finished_points_and_bonuses():
@@ -108,7 +111,8 @@ def test_final_gameweeks_needs_finished_points_and_bonuses():
 def test_week_in_progress_is_not_cached_and_is_refetched():
     from krallar.__main__ import merge_weeks, update_cache
     # week 3 is in progress but an older run cached a partial score for it
-    cache = {"1": {"1": {"totalPoints": 40, "chipCode": None}, "3": {"totalPoints": 2, "chipCode": None}}}
+    old = {"chipCode": None, "nostradamusPoints": 0, "squad": None}
+    cache = {"1": {"1": {"totalPoints": 40, **old}, "3": {"totalPoints": 2, **old}}}
     client = FakeClient({(1, 1): 40, (1, 2): 50, (1, 3): 8})
     pending = update_cache(client, cache, [1], 3, final={1, 2})
     assert client.calls == [(1, 2), (1, 3)]               # final + cached week 1 is not refetched
@@ -287,3 +291,48 @@ def test_chip_of_week_in_progress_is_read_from_score_when_history_has_no_breakdo
     assert pending["1"]["1"]["chipCode"] == "chip.quadruplecaptain"
     assert pending["2"]["1"]["chipCode"] is None
     assert client.score_calls == [(1, 1)]                 # only teams that used a chip
+
+
+class HistoryClient:
+    """Serves fixed history responses: {(team, gw): data}."""
+
+    def __init__(self, responses):
+        self.responses = responses
+        self.calls = []
+
+    def get_history(self, team_id, gw):
+        self.calls.append((team_id, gw))
+        return self.responses.get((team_id, gw))
+
+
+def test_cache_entry_has_nostradamus_points_and_squad_signature():
+    from krallar.__main__ import update_cache
+    data = {"totalPoints": 60, "live": False, "nostradamusPoints": 4, "captainPlayerId": 5, "viceCaptainPlayerId": 9,
+            "teamBreakdown": {"chipCode": None, "players": [{"playerId": 9, "isStarting": False},
+                                                            {"playerId": 5, "isStarting": True}]}}
+    cache = {}
+    update_cache(HistoryClient({(1, 1): data}), cache, [1], 1, final={1})
+    assert cache["1"]["1"] == {"totalPoints": 60, "chipCode": None, "nostradamusPoints": 4,
+                               "squad": {"players": [5, 9], "captain": 5, "vice": 9}}
+
+
+def test_old_final_entry_without_squad_is_refetched_once():
+    from krallar.__main__ import update_cache
+    data = {"totalPoints": 40, "nostradamusPoints": 3, "teamBreakdown": {"chipCode": None, "players": []}}
+    client = HistoryClient({(1, 1): data})
+    cache = {"1": {"1": {"totalPoints": 40, "chipCode": None}, "2": None}}
+    update_cache(client, cache, [1], 2, final={1, 2})
+    assert client.calls == [(1, 1)]                       # entry without squad refetched; None entry kept
+    assert cache["1"]["1"]["nostradamusPoints"] == 3
+    update_cache(client, cache, [1], 2, final={1, 2})
+    assert client.calls == [(1, 1)]                       # only once
+
+
+def test_final_entry_without_breakdown_keeps_null_squad_and_is_not_refetched():
+    from krallar.__main__ import update_cache
+    client = HistoryClient({(1, 1): {"totalPoints": 40, "nostradamusPoints": 0}})
+    cache = {}
+    update_cache(client, cache, [1], 1, final={1})
+    assert cache["1"]["1"]["squad"] is None
+    update_cache(client, cache, [1], 1, final={1})
+    assert client.calls == [(1, 1)]

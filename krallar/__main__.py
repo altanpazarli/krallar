@@ -70,6 +70,19 @@ def final_gameweeks(fixtures: dict | None) -> set[int]:
     return final
 
 
+def _squad_signature(data: dict) -> dict | None:
+    """The week's 15 players and captains; starting XI and bench order are left out
+    because teamBreakdown shows them after automatic substitutions."""
+    breakdown = data.get("teamBreakdown")
+    if not breakdown:
+        return None
+    return {
+        "players": sorted(p["playerId"] for p in breakdown.get("players") or []),
+        "captain": data.get("captainPlayerId"),
+        "vice": data.get("viceCaptainPlayerId"),
+    }
+
+
 def update_cache(client: Client, cache: dict, team_ids: list[int], latest_gw: int, final: set[int]) -> dict:
     """Fill `cache` with final weeks; return {teamId: {gw: entry}} for weeks still in progress.
 
@@ -82,8 +95,8 @@ def update_cache(client: Client, cache: dict, team_ids: list[int], latest_gw: in
         weeks = cache.setdefault(str(team_id), {})
         for gw in range(1, latest_gw + 1):
             key = str(gw)
-            if gw in final and key in weeks:
-                continue
+            if gw in final and key in weeks and (weeks[key] is None or "squad" in weeks[key]):
+                continue  # entries without "squad" were written by an older version: refetch once
             weeks.pop(key, None)
             data = client.get_history(team_id, gw)
             if data is not None and "teamBreakdown" not in data and data.get("chipUsedAt"):
@@ -95,6 +108,8 @@ def update_cache(client: Client, cache: dict, team_ids: list[int], latest_gw: in
                 entry = {
                     "totalPoints": data.get("totalPoints"),
                     "chipCode": (data.get("teamBreakdown") or {}).get("chipCode") or None,
+                    "nostradamusPoints": data.get("nostradamusPoints"),
+                    "squad": _squad_signature(data),
                 }
             if gw in final:
                 weeks[key] = entry
