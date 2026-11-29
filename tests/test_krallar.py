@@ -466,3 +466,21 @@ def test_idle_badge_turns_pale_when_team_is_back_in_live_week():
     html = render(_rows("Takım A"), {}, 13, datetime(2026, 11, 29, 10, 0), in_progress=True,
                   idle={1: [12]}, last_final_gw=12, returned={1})
     assert 'class="b idle past" title="Boş geçen haftalar: MH12"' in html
+
+
+STATIC = Path(__file__).resolve().parent.parent / "krallar" / "static"
+
+
+def _png_size(path):
+    import struct
+    head = path.read_bytes()[:24]
+    assert head[:8] == b"\x89PNG\r\n\x1a\n"
+    return struct.unpack(">II", head[16:24])
+
+
+def test_static_images_have_expected_sizes():
+    assert _png_size(STATIC / "og.png") == (1200, 630)
+    assert (STATIC / "og.png").stat().st_size < 300_000
+    assert _png_size(STATIC / "apple-touch-icon.png") == (180, 180)
+    assert _png_size(STATIC / "favicon-32.png") == (32, 32)
+    assert (STATIC / "favicon.svg").read_text(encoding="utf-8").startswith("<svg")
