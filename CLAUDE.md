@@ -205,7 +205,14 @@ Kullanıcı bazen kod dışında transfer ve takım önerisi (kadro, kaptan, jok
   haftanın ilk 3'ü ve lig ortalaması, lider değişimi, genel sıralama (MH3+, ▲/▼), kaptan hikâyesi
   (en çok seçilen kaptanın sonucu, farklı kaptanla kazanan), yardımcı kaptan/joker anekdotu,
   kimsenin almadığı yıldızlar, yedekte bırakılan puan, gelecek haftanın kilit saati ve büyük maçı.
-  Takımlara saygılı, şakacı ton; AmsterdamSpor'u öne çıkarma, diğer takımlar gibi yaz.
+  **Ton: iğneleyici** (kullanıcı tercihi, MH13'ten itibaren "İĞNE ÖZET"): hem hocalara ("…'nın hocası")
+  hem haftanın kararlarına takıl: kaptan faciası, kulübede bırakılan puan, uyuyan hocalar (boş geçen
+  hafta) ve geri dönenler, "lider benim" kibri, Nostradamus sıfırları. Bölümler: ilk 3 ve ortalama, lider
+  değişimi, Kaptan Faciası Ödülü, Kulübe Bekçisi Ödülü, kimsenin almadığı yıldızlar, Uyuyan Hocalar
+  Köşesi, Nostradamus, kilit saati, büyük maç ve site linki. Yalnız takım adları (gerçek isim yok).
+  AmsterdamSpor'u diğer takımlardan ayırma: ne kayır ne fazladan takıl, "mesajı yazdıran" gibi gönderme yok.
+  **Kişisel konulara girme:** görünüş/yaş, aile ve ilişkiler, iş ve para, kimlik (din, memleket, siyaset,
+  cinsel yönelim), sağlık, gerçek hayatta tuttuğu takım. Takılma yalnız oyundaki davranışlara.
 - **Grup mesajlarında kadro ipucu verme** (kullanıcı tercihi; gruptakiler rakip): hafta önizlemesi gibi
   kilitten önce gönderilen mesajlara fırsat maçı, eksik/sakat listesi, kaptan önerisi, rotasyon uyarısı,
   gol yememe ihtimali gibi kadro kurmaya yarayan bilgi koyma. Sadece herkesin bildiği şeyler: kilit saati,
