@@ -120,16 +120,16 @@ Kullanıcı bazen kod dışında transfer ve takım önerisi (kadro, kaptan, jok
 - Hızlı kaynaklar çoğu zaman söylenti düzeyindedir: her bilginin kaynağını ve durumunu
   (söylenti / haber / resmi) belirt, birden çok kaynak aynı şeyi söylüyorsa bunu da yaz.
 - **Oyuncu verisi API'den okunabilir** (`.env` girişiyle):
-  `projection/stats/player-stats?league-id=1` (oyuncu, `cost` fiyat, puan, form, sahiplik, ceza/ayrılma
+  `projection/stats/player-stats?league-id=1` (oyuncu, `cost` fiyat, puan, form, sahiplik, sakat/ceza/ayrılma
   durumu), `projection/stats/club-stats?league-id=1` (kulüp adları), `projection/stats/fixtures?league-id=1`
   (haftalar, maçlar, kilit saati), `fantasy-team/teams/{id}/squad` (mevcut kadro).
+  Kullanıcı API'ye geniş izin verdi ama kadroyu değiştiren (POST/PUT) istekleri ancak o an açıkça isterse at.
 - **Oyuncu durumu (sakat/cezalı) `player-stats`'ten:** `playerStatus` (`available`/`injured`/`penalty`/`departed`)
   ve eşi `availabilityStatus` (`AVAILABLE`/`INJURED`/`SUSPENDED`/`DEPARTED`); ceza sebebi `availabilityNews`
   (ör. "SARI KART"), `availabilityPercent` şimdilik hep boş. tfffantezilig.com/takim-yonetimi sayfasındaki
   "Cezalı" (kırmızı) ve sakat (turuncu) etiketleri buradan çiziliyor (2026-12-08'de sayfanın JS'inden doğrulandı).
   Eskiden sakatlıklar burada yoktu, artık var; haftalık eksik listesini önce buradan çek, kullanıcının listesi
   ve haberle tamamla ("?" şüpheliler ve henüz işlenmemiş sakatlıklar yalnız haberde olabilir).
-  Kullanıcı API'ye geniş izin verdi ama kadroyu değiştiren (POST/PUT) istekleri ancak o an açıkça isterse at.
 - **Kadro kaydetme / transfer:** `PUT fantasy-team/teams/{id}/squad`, gövde
   `{"leagueId": <users/me leagueId>, "players": [{playerId, slotOrder, isStarting, captain, viceCaptain}, ...]}`
   (15 oyuncu). Transferler de bu istekle yapılır: listeye yeni oyuncuyu koymak yeterli. `slotOrder`:
