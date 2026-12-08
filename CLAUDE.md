@@ -205,11 +205,14 @@ Kullanıcı bazen kod dışında transfer ve takım önerisi (kadro, kaptan, jok
   haftanın ilk 3'ü ve lig ortalaması, lider değişimi, genel sıralama (MH3+, ▲/▼), kaptan hikâyesi
   (en çok seçilen kaptanın sonucu, farklı kaptanla kazanan), yardımcı kaptan/joker anekdotu,
   kimsenin almadığı yıldızlar, yedekte bırakılan puan, gelecek haftanın kilit saati ve büyük maçı.
-  **Ton: iğneleyici** (kullanıcı tercihi, MH13'ten itibaren "İĞNE ÖZET"): hem hocalara ("…'nın hocası")
-  hem haftanın kararlarına takıl: kaptan faciası, kulübede bırakılan puan, uyuyan hocalar (boş geçen
+  **Ton: iğneleyici** (kullanıcı tercihi, MH13'ten itibaren "İĞNE ÖZET"): hem hocalara hem haftanın
+  kararlarına takıl: kaptan faciası, kulübede bırakılan puan, uyuyan hocalar (boş geçen
   hafta) ve geri dönenler, "lider benim" kibri, Nostradamus sıfırları. Bölümler: ilk 3 ve ortalama, lider
   değişimi, Kaptan Faciası Ödülü, Kulübe Bekçisi Ödülü, kimsenin almadığı yıldızlar, Uyuyan Hocalar
-  Köşesi, Nostradamus, kilit saati, büyük maç ve site linki. Yalnız takım adları (gerçek isim yok).
+  Köşesi, Nostradamus, kilit saati, büyük maç ve site linki. Yalnız takım adları (gerçek isim yok);
+  takım adı cümlenin öznesi olsun ("Alz tahta geri döndü", "Alz'ın hocası…" değil), "hocam" yalnız ara sıra
+  doğrudan takılırken. Takım adlarını kısaltma, ligdeki tam haliyle yaz ("FC Halilin Takımları",
+  "Casino FC", "Flatbush H.P.").
   AmsterdamSpor'u diğer takımlardan ayırma: ne kayır ne fazladan takıl, "mesajı yazdıran" gibi gönderme yok.
   **Kişisel konulara girme:** görünüş/yaş, aile ve ilişkiler, iş ve para, kimlik (din, memleket, siyaset,
   cinsel yönelim), sağlık, gerçek hayatta tuttuğu takım. Takılma yalnız oyundaki davranışlara.
