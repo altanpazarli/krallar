@@ -221,11 +221,13 @@ Kullanıcı bazen kod dışında transfer ve takım önerisi (kadro, kaptan, jok
   AmsterdamSpor'u diğer takımlardan ayırma: ne kayır ne fazladan takıl, "mesajı yazdıran" gibi gönderme yok.
   **Kişisel konulara girme:** görünüş/yaş, aile ve ilişkiler, iş ve para, kimlik (din, memleket, siyaset,
   cinsel yönelim), sağlık, gerçek hayatta tuttuğu takım. Takılma yalnız oyundaki davranışlara.
-- **Grup mesajlarında kadro ipucu verme** (kullanıcı tercihi; gruptakiler rakip): hafta önizlemesi gibi
-  kilitten önce gönderilen mesajlara fırsat maçı, eksik/sakat listesi, kaptan önerisi, rotasyon uyarısı,
-  gol yememe ihtimali gibi kadro kurmaya yarayan bilgi koyma. Sadece herkesin bildiği şeyler: kilit saati,
-  sıralama, fikstür, sonuçlar, büyük maç. İpuçlu analizi kullanıcıya ayrıca ver. Hafta bittikten sonraki
-  özet geçmişe dönük olduğu için serbest.
+- **Hafta başı mesajı** (kullanıcı tercihi, MH15'ten itibaren): kilitten önce grup için iğneleyici tonda,
+  ileriye bakan bir mesaj. Bölümler: kısa giriş, zirve (MH3+ ilk 5, sadece liste), kilit saati, açılış maçı,
+  büyük maç, kapanış maçı, Avrupa'dan dönenler (o haftaki Avrupa maçlarının sonuçları, haberden doğrula),
+  sakat/cezalı listesi (kullanıcının listesi + `player-stats`), Nostradamus hatırlatması, site linki.
+  Geçen haftayı tekrar anlatma (yükselen/düşen, haftalık puanlar hafta sonu özetinde zaten konuşuldu);
+  grupta zaten açıklanmış konuları yeniden anlatma. Puanlar Salı sabahı kesinleştiği için kapanışta
+  "salı sabahı hesaplaşırız" de, "pazartesi akşamı" değil.
 - Bu sorular kod değişikliği değildir; istenmedikçe repoda bir şey değiştirme.
 
 ## Tasarım
