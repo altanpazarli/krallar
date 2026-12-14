@@ -240,14 +240,22 @@ Sayfa önce Claude'da Design tuvallerinde tasarlandı, sonra `render.py`'ye akta
 - [Sıra Değişimi](https://claude.ai/artifact/9w97mJPxtFqbLqXEk7ahNT) (2026-11-07): ▲/▼ rozetleri,
   "En çok yükselen / düşen" kutuları (masaüstü tek satır, beraberlik), kaldırılan "Haftanın hareketleri"
   taslakları (başlıklarında "kaldırıldı" yazar).
+- [Düşme hattı: son 3 kırmızı](https://claude.ai/artifact/RVRLeKiKqYK6a2mhqKWLZa) (2026-12-14): ilk 4 yeşil,
+  son 3 kırmızı bölge, liderin adının sonunda 👑.
 
 Güncel görünümün kaynağı `render.py`'deki CSS'tir; tuvaller eskiyebilir (ör. "Her Salı 10:00"
 yazıyorlar). Görsel dil:
 
 - Fontlar: başlık ve rakamlar Barlow Condensed 600/700, metin Inter 400/500/600 (Google Fonts).
-- Renkler: vurgu `#0B6E4F` (ilk 3 sıra, kullanılmış joker), koyu başlık şeridi `#12161C`, zemin `#F3F4F1`,
+- Renkler: vurgu `#0B6E4F` (ilk 4 sıra, kullanılmış joker), koyu başlık şeridi `#12161C`, zemin `#F3F4F1`,
   kartlar beyaz; yükselen `#E2F1E9`/`#0B5C42`, düşen `#FCE9DB`/`#9A3B06`, ikincil metin `#5A6270`.
 - Kartlar 12px köşe, hafif gölge; telefonda kartlar, 760px ve üstünde tablo.
+- **Sıra bölgeleri** (kullanıcı kararı, 2026-12-14; `render.py` `TOP_ZONE`, `RELEGATION_ZONE`, `_zone`):
+  ilk 4 yeşil (numara `#0B6E4F`, zemin `#E6F3EC`, solda şerit), son 3 "düşme hattı" kırmızı (numara
+  `#B42318`, zemin `#FDEEEC`, solda şerit; satın alınmış joker kırmızısı `#9B1C1C`'den ayrı tutuldu).
+  Bölge sıraya göre (eşit sıra aynı bölgede). Bölge yazısı, ayırıcı çizgi ve açıklama satırı bilerek yok.
+  Liderin (sıra 1) adının sonunda 👑 (`aria-label="Lider"`); telefonda ad kısaltılsa da görünsün diye
+  adın dışında.
 - Joker rozetleri beş durumda: kullanıldı (dolu vurgu), MH1-2'de kullanıldı (gri, üstü çizili),
   kullanılmadı (çerçeveli), kural dışı ikinci kullanım (turuncu, kesik çerçeve, "!"),
   satın alınmış (kırmızı, düz çerçeve, "₺").

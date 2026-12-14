@@ -14,6 +14,9 @@ from html import escape
 from .compute import CHIPS, EXCLUDED_UNTIL_GW
 
 ACCENT = "#0B6E4F"
+RELEGATION = "#B42318"  # satın alınmış joker kırmızısından (#9B1C1C) ayrı
+TOP_ZONE = 4  # ilk 4: yeşil bölge
+RELEGATION_ZONE = 3  # son 3: düşme hattı, kırmızı
 SITE_URL = "https://altanpazarli.github.io/krallar/"
 # krallar/static/ -> site/ on every run (__main__.copy_static); sources and build script in krallar/static/src/
 STATIC_FILES = ("og.png", "apple-touch-icon.png", "favicon-32.png", "favicon.svg")
@@ -58,6 +61,8 @@ h2{margin:0;font-size:22px;font-weight:700;text-transform:uppercase;letter-spaci
 .b.idle svg{width:12px;height:12px;flex:none}
 .r{font-weight:700}
 .r.top{color:ACCENT}
+.r.rel{color:RELEGATION}
+.crown{flex:none;font-size:16px;line-height:1;margin-left:4px}
 .mv{display:inline-flex;align-items:center;gap:2px;font-size:11px;font-weight:700;line-height:1;padding:3px 5px;border-radius:5px;white-space:nowrap}
 .mv svg{width:7px;height:6px;fill:currentColor}
 .mv.up{background:#E2F1E9;color:#0B5C42}
@@ -79,6 +84,9 @@ h2{margin:0;font-size:22px;font-weight:700;text-transform:uppercase;letter-spaci
 .card .r{font-size:26px;line-height:1}
 .card .mid{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:8px}
 .card .nm{display:flex;align-items:center;gap:8px;min-width:0}
+.card.top{background:#E6F3EC;box-shadow:inset 4px 0 0 ACCENT}
+.card.rel{background:#FDEEEC;box-shadow:inset 4px 0 0 RELEGATION}
+.card .nm .crown{margin-left:-4px}
 .card .name{font-weight:600;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .card .nm .b{flex:none}
 .idlew{font-size:12px;margin-top:-4px}
@@ -101,6 +109,10 @@ td .mv{font-size:12px;padding:3px 7px;border-radius:6px}
 td .mv svg{width:8px;height:7px}
 td .b{font-size:12px;min-width:28px;padding:5px 6px;margin:1px}
 td .none{color:#5A6270}
+tr.top td{background:#E6F3EC}
+tr.top td:first-child{box-shadow:inset 4px 0 0 ACCENT}
+tr.rel td{background:#FDEEEC}
+tr.rel td:first-child{box-shadow:inset 4px 0 0 RELEGATION}
 .legend{background:#fff;border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:12px;font-size:13px}
 .legend h2{font-size:18px}
 .legend dl{margin:0;display:grid;grid-template-columns:40px 1fr;row-gap:6px}
@@ -123,7 +135,7 @@ td .none{color:#5A6270}
   .legend dl{grid-template-columns:repeat(5,auto 1fr);column-gap:8px}
   .keys{flex-direction:row;flex-wrap:wrap;gap:8px 20px}
 }
-""".replace("ACCENT", ACCENT)
+""".replace("ACCENT", ACCENT).replace("RELEGATION", RELEGATION)
 
 FONTS = (
     '<link rel="preconnect" href="https://fonts.googleapis.com">'
@@ -286,6 +298,14 @@ def _update_time(updated_at: datetime) -> str:
     )
 
 
+def _zone(rank: int, teams: int) -> str:
+    """'top' for the first TOP_ZONE ranks (green), 'rel' for the last RELEGATION_ZONE (red)."""
+    if rank <= TOP_ZONE:
+        return "top"
+    if teams > TOP_ZONE + RELEGATION_ZONE and rank > teams - RELEGATION_ZONE:
+        return "rel"
+    return ""
+
 def render(
     rows: list[dict],
     chips: dict,
@@ -307,14 +327,17 @@ def render(
     for row in rows:
         team_chips = chips.get(row["teamId"], {})
         team_bought = (purchased or {}).get(row["teamId"], {})
-        rank_cls = "r cond top" if row["rank"] <= 3 else "r cond"
+        zone = _zone(row["rank"], len(rows))
+        rank_cls = f"r cond {zone}" if zone else "r cond"
+        zone_attr = f' class="{zone}"' if zone else ""
         name = escape(row["teamName"])
+        crown = '<span class="crown" role="img" aria-label="Lider">👑</span>' if row["rank"] == 1 else ""
         team_idle = (idle or {}).get(row["teamId"])
         idle_badge = _idle_badge(team_idle, last_final_gw, row["teamId"] in (returned or set()))
         idle_line = f'<div class="muted idlew">Boş geçen: {_idle_weeks_text(team_idle)}</div>' if team_idle else ""
         cards.append(
-            f'<li class="card"><div class="rk"><div class="{rank_cls}">{row["rank"]}</div>{_move_badge(row)}</div>'
-            f'<div class="mid"><div class="nm"><div class="name">{name}</div>{idle_badge}</div>'
+            f'<li class="card{" " + zone if zone else ""}"><div class="rk"><div class="{rank_cls}">{row["rank"]}</div>{_move_badge(row)}</div>'
+            f'<div class="mid"><div class="nm"><div class="name">{name}</div>{crown}{idle_badge}</div>'
             f'<div class="chips">{_card_chips(team_chips, columns, team_bought)}</div>{idle_line}</div>'
             f'<div class="score"><div class="pts cond">{row["points"]}</div>'
             f'<div class="muted">MH{gameweek}: {row["gameweekPoints"]}</div></div></li>'
@@ -322,8 +345,8 @@ def render(
         move_cell = f"<td>{_move_badge(row)}</td>" if previous_gw else ""
         cells = "".join(_table_cell(team_chips.get(k), n, team_bought.get(k, frozenset())) for k, n in columns)
         trs.append(
-            f'<tr><td><span class="{rank_cls}">{row["rank"]}</span></td>{move_cell}'
-            f'<td class="team">{name}{idle_badge}</td><td class="num pts cond">{row["points"]}</td>'
+            f'<tr{zone_attr}><td><span class="{rank_cls}">{row["rank"]}</span></td>{move_cell}'
+            f'<td class="team">{name}{crown}{idle_badge}</td><td class="num pts cond">{row["points"]}</td>'
             f'<td class="num gw">{row["gameweekPoints"]}</td>{cells}</tr>'
         )
 

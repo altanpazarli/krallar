@@ -505,3 +505,22 @@ def test_copy_static_creates_site_dir_and_copies_images(tmp_path):
     copy_static(site)
     for name in STATIC_FILES:
         assert (site / name).read_bytes() == (STATIC / name).read_bytes()
+
+
+def test_top_four_green_bottom_three_red_and_crown_for_leader():
+    html = render(_rows(*[f"Takım {c}" for c in "ABCDEFGHIJ"]), {}, 12, datetime(2026, 12, 14, 10, 0))
+    table = html.split("<tbody>")[1].split("</tbody>")[0].splitlines()
+    cards = html.split('<ol class="cards">')[1].split("</ol>")[0].splitlines()
+    rows = [line for line in table if line.startswith("<tr")]
+    items = [line for line in cards if line.startswith("<li")]
+    for i, (tr, li) in enumerate(zip(rows, items), start=1):
+        zone = "top" if i <= 4 else "rel" if i >= 8 else ""
+        assert tr.startswith(f'<tr class="{zone}">' if zone else "<tr><td>"), (i, tr)
+        assert li.startswith(f'<li class="card {zone}">' if zone else '<li class="card">'), (i, li)
+        assert ('aria-label="Lider"' in tr) == (i == 1)
+        assert ('aria-label="Lider"' in li) == (i == 1)
+
+
+def test_small_league_has_no_relegation_zone():
+    html = render(_rows("Takım A", "Takım B", "Takım C", "Takım D", "Takım E"), {}, 12, datetime(2026, 12, 14))
+    assert 'class="rel"' not in html and "card rel" not in html
