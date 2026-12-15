@@ -156,6 +156,32 @@
    },
    "totalPoints": 64
   },
+  "15": {
+   "chipCode": null,
+   "nostradamusPoints": 7,
+   "squad": {
+    "captain": 520,
+    "players": [
+     48,
+     80,
+     120,
+     212,
+     289,
+     295,
+     352,
+     353,
+     395,
+     457,
+     511,
+     520,
+     533,
+     600,
+     976
+    ],
+    "vice": 353
+   },
+   "totalPoints": 62
+  },
   "2": {
    "chipCode": null,
    "nostradamusPoints": 0,
@@ -522,6 +548,32 @@
    },
    "totalPoints": 62
   },
+  "15": {
+   "chipCode": null,
+   "nostradamusPoints": 0,
+   "squad": {
+    "captain": 319,
+    "players": [
+     12,
+     22,
+     28,
+     48,
+     94,
+     136,
+     148,
+     172,
+     176,
+     195,
+     259,
+     273,
+     319,
+     346,
+     593
+    ],
+    "vice": 176
+   },
+   "totalPoints": 71
+  },
   "2": {
    "chipCode": null,
    "nostradamusPoints": 0,
@@ -862,6 +914,32 @@
     "vice": 12
    },
    "totalPoints": 69
+  },
+  "15": {
+   "chipCode": null,
+   "nostradamusPoints": 8,
+   "squad": {
+    "captain": 1405,
+    "players": [
+     80,
+     120,
+     130,
+     148,
+     170,
+     176,
+     212,
+     264,
+     281,
+     299,
+     353,
+     356,
+     531,
+     532,
+     1405
+    ],
+    "vice": 176
+   },
+   "totalPoints": 77
   },
   "2": {
    "chipCode": null,
@@ -1204,6 +1282,32 @@
    },
    "totalPoints": 79
   },
+  "15": {
+   "chipCode": null,
+   "nostradamusPoints": 8,
+   "squad": {
+    "captain": 520,
+    "players": [
+     75,
+     80,
+     120,
+     130,
+     148,
+     170,
+     172,
+     176,
+     212,
+     259,
+     299,
+     404,
+     505,
+     520,
+     539
+    ],
+    "vice": 148
+   },
+   "totalPoints": 71
+  },
   "2": {
    "chipCode": null,
    "nostradamusPoints": 0,
@@ -1544,6 +1648,32 @@
     "vice": 593
    },
    "totalPoints": 65
+  },
+  "15": {
+   "chipCode": null,
+   "nostradamusPoints": 9,
+   "squad": {
+    "captain": 533,
+    "players": [
+     75,
+     120,
+     171,
+     176,
+     212,
+     280,
+     281,
+     282,
+     299,
+     309,
+     505,
+     520,
+     533,
+     976,
+     1603
+    ],
+    "vice": 520
+   },
+   "totalPoints": 63
   },
   "2": {
    "chipCode": null,
@@ -1886,6 +2016,32 @@
    },
    "totalPoints": 71
   },
+  "15": {
+   "chipCode": null,
+   "nostradamusPoints": 7,
+   "squad": {
+    "captain": 275,
+    "players": [
+     120,
+     148,
+     166,
+     176,
+     212,
+     259,
+     275,
+     282,
+     299,
+     352,
+     453,
+     511,
+     520,
+     542,
+     1208
+    ],
+    "vice": 148
+   },
+   "totalPoints": 88
+  },
   "2": {
    "chipCode": null,
    "nostradamusPoints": 0,
@@ -2226,6 +2382,32 @@
     "vice": 18
    },
    "totalPoints": 83
+  },
+  "15": {
+   "chipCode": null,
+   "nostradamusPoints": 6,
+   "squad": {
+    "captain": 275,
+    "players": [
+     4,
+     10,
+     27,
+     120,
+     212,
+     275,
+     281,
+     299,
+     309,
+     353,
+     404,
+     511,
+     520,
+     533,
+     976
+    ],
+    "vice": 520
+   },
+   "totalPoints": 59
   },
   "2": {
    "chipCode": null,
@@ -2568,6 +2750,32 @@
    },
    "totalPoints": 78
   },
+  "15": {
+   "chipCode": "chip.benchboost",
+   "nostradamusPoints": 7,
+   "squad": {
+    "captain": 520,
+    "players": [
+     48,
+     130,
+     176,
+     275,
+     281,
+     295,
+     309,
+     352,
+     353,
+     427,
+     520,
+     533,
+     542,
+     600,
+     976
+    ],
+    "vice": 542
+   },
+   "totalPoints": 83
+  },
   "2": {
    "chipCode": null,
    "nostradamusPoints": 0,
@@ -2908,6 +3116,32 @@
     "vice": 505
    },
    "totalPoints": 61
+  },
+  "15": {
+   "chipCode": null,
+   "nostradamusPoints": 0,
+   "squad": {
+    "captain": 520,
+    "players": [
+     113,
+     130,
+     148,
+     212,
+     275,
+     352,
+     385,
+     396,
+     404,
+     413,
+     427,
+     511,
+     520,
+     533,
+     608
+    ],
+    "vice": 352
+   },
+   "totalPoints": 60
   },
   "2": {
    "chipCode": null,
@@ -3250,6 +3484,32 @@
    },
    "totalPoints": 91
   },
+  "15": {
+   "chipCode": null,
+   "nostradamusPoints": 9,
+   "squad": {
+    "captain": 520,
+    "players": [
+     75,
+     113,
+     120,
+     130,
+     176,
+     237,
+     280,
+     281,
+     291,
+     295,
+     299,
+     457,
+     505,
+     520,
+     877
+    ],
+    "vice": 295
+   },
+   "totalPoints": 71
+  },
   "2": {
    "chipCode": null,
    "nostradamusPoints": 0,
@@ -3591,6 +3851,32 @@
    },
    "totalPoints": 61
   },
+  "15": {
+   "chipCode": null,
+   "nostradamusPoints": 8,
+   "squad": {
+    "captain": 75,
+    "players": [
+     75,
+     130,
+     176,
+     275,
+     281,
+     299,
+     309,
+     391,
+     395,
+     427,
+     520,
+     533,
+     976,
+     1209,
+     1543
+    ],
+    "vice": 395
+   },
+   "totalPoints": 44
+  },
   "2": null,
   "3": {
    "chipCode": "chip.unlimitedbudget",
@@ -3906,6 +4192,32 @@
     "vice": 627
    },
    "totalPoints": 64
+  },
+  "15": {
+   "chipCode": null,
+   "nostradamusPoints": 8,
+   "squad": {
+    "captain": 75,
+    "players": [
+     75,
+     92,
+     120,
+     130,
+     148,
+     176,
+     275,
+     281,
+     282,
+     291,
+     299,
+     309,
+     453,
+     600,
+     976
+    ],
+    "vice": 275
+   },
+   "totalPoints": 82
   },
   "2": null,
   "3": {
@@ -4223,6 +4535,32 @@
    },
    "totalPoints": 63
   },
+  "15": {
+   "chipCode": null,
+   "nostradamusPoints": 6,
+   "squad": {
+    "captain": 520,
+    "players": [
+     75,
+     92,
+     120,
+     130,
+     259,
+     275,
+     280,
+     291,
+     295,
+     299,
+     520,
+     532,
+     608,
+     877,
+     976
+    ],
+    "vice": 877
+   },
+   "totalPoints": 80
+  },
   "2": null,
   "3": {
    "chipCode": null,
@@ -4538,6 +4876,32 @@
     "vice": 877
    },
    "totalPoints": 73
+  },
+  "15": {
+   "chipCode": null,
+   "nostradamusPoints": 0,
+   "squad": {
+    "captain": 12,
+    "players": [
+     4,
+     12,
+     28,
+     48,
+     94,
+     120,
+     148,
+     161,
+     166,
+     172,
+     353,
+     404,
+     505,
+     520,
+     877
+    ],
+    "vice": 877
+   },
+   "totalPoints": 76
   },
   "2": null,
   "3": {
@@ -4855,6 +5219,32 @@
    },
    "totalPoints": 75
   },
+  "15": {
+   "chipCode": null,
+   "nostradamusPoints": 6,
+   "squad": {
+    "captain": 148,
+    "players": [
+     75,
+     120,
+     130,
+     148,
+     212,
+     259,
+     281,
+     295,
+     299,
+     352,
+     427,
+     511,
+     520,
+     542,
+     586
+    ],
+    "vice": 75
+   },
+   "totalPoints": 77
+  },
   "2": null,
   "3": {
    "chipCode": "chip.triplecaptain",
@@ -5171,6 +5561,32 @@
    },
    "totalPoints": 39
   },
+  "15": {
+   "chipCode": null,
+   "nostradamusPoints": 0,
+   "squad": {
+    "captain": 75,
+    "players": [
+     10,
+     12,
+     37,
+     48,
+     75,
+     80,
+     84,
+     132,
+     171,
+     264,
+     279,
+     299,
+     308,
+     470,
+     593
+    ],
+    "vice": 593
+   },
+   "totalPoints": 35
+  },
   "2": null,
   "3": {
    "chipCode": null,
@@ -5486,6 +5902,32 @@
     "vice": 520
    },
    "totalPoints": 74
+  },
+  "15": {
+   "chipCode": null,
+   "nostradamusPoints": 7,
+   "squad": {
+    "captain": 275,
+    "players": [
+     75,
+     120,
+     130,
+     148,
+     176,
+     275,
+     280,
+     282,
+     299,
+     427,
+     453,
+     505,
+     520,
+     533,
+     600
+    ],
+    "vice": 520
+   },
+   "totalPoints": 82
   },
   "2": null,
   "3": {
@@ -5827,6 +6269,32 @@
     "vice": 593
    },
    "totalPoints": 73
+  },
+  "15": {
+   "chipCode": null,
+   "nostradamusPoints": 6,
+   "squad": {
+    "captain": 520,
+    "players": [
+     12,
+     75,
+     113,
+     130,
+     148,
+     176,
+     237,
+     281,
+     299,
+     309,
+     427,
+     520,
+     533,
+     811,
+     877
+    ],
+    "vice": 877
+   },
+   "totalPoints": 67
   },
   "2": {
    "chipCode": null,
